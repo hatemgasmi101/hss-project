@@ -441,7 +441,7 @@ async function findOrCreateAgendaDataFile() {
     parents: [agendaFolderId],
     appProperties: { hatemPdfKind: "agenda_data" },
   };
-  const contents = JSON.stringify({ version: 1, entries: [] });
+  const contents = JSON.stringify({ version: 1, entries: [] }, null, 2);
   const body = new Blob([
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
     `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n`,
@@ -492,7 +492,7 @@ async function saveAgendaEntries(entries) {
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ version: 1, entries }),
+      body: JSON.stringify({ version: 1, entries }, null, 2),
     },
   );
 }
