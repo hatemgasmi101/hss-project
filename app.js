@@ -365,18 +365,27 @@ async function findOrCreateFolder(propertyKey, propertyValue, name, parentId) {
   const result = await driveJson(`${DRIVE_API}/files?${search}`);
   if (result.files?.length) return result.files[0].id;
 
-  // Check if folder with same appProperties already exists (regardless of name)
-  const existingSearch = new URLSearchParams({
-    q: [
-      `"${escapeDriveQueryValue(propertyKey)}" in appProperties`,
-      "trashed = false",
-    ].join(" and "),
+  // Fallback: match by exact folder name at the same parent level, so an
+  // existing folder (renamed manually by the user) is reused instead of
+  // creating a duplicate one next to it.
+  const nameConditions = [
+    "mimeType = 'application/vnd.google-apps.folder'",
+    "trashed = false",
+    `name = '${escapeDriveQueryValue(name)}'`,
+  ];
+  if (parentId) {
+    nameConditions.push(`'${escapeDriveQueryValue(parentId)}' in parents`);
+  } else {
+    nameConditions.push("'root' in parents");
+  }
+  const nameSearch = new URLSearchParams({
+    q: nameConditions.join(" and "),
     spaces: "drive",
-    pageSize: "100",
-    fields: "files(id,name,appProperties)",
+    pageSize: "10",
+    fields: "files(id,name)",
   });
-  const existingResult = await driveJson(`${DRIVE_API}/files?${existingSearch}`);
-  if (existingResult.files?.length) return result.files[0].id;
+  const nameResult = await driveJson(`${DRIVE_API}/files?${nameSearch}`);
+  if (nameResult.files?.length) return nameResult.files[0].id;
 
   const metadata = {
     name,
@@ -398,14 +407,16 @@ async function findOrCreateRootFolder() {
     "invoicesRoot",
     "v1",
     "فواتير",
+    undefined
   );
 }
 
 async function findOrCreateAgendaFolder() {
   return findOrCreateFolder(
-    "invoicesAgenda",
+    "appointmentNotes",
     "v1",
-    "مواعيد",
+    "ملاحظات",
+    undefined
   );
 }
 
