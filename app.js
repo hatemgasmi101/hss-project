@@ -495,6 +495,45 @@ async function saveAgendaEntries(entries) {
       body: JSON.stringify({ version: 1, entries }, null, 2),
     },
   );
+
+  // Create and upload professional PDF summary
+  try {
+    const pdf = await createAgendaTablePdf(entries);
+    await uploadAgendaTablePdf(pdf);
+  } catch (error) {
+    console.error("تعذر تحديث ملف الـ PDF الاحترافي للمواعيد", error);
+  }
+}
+
+async function uploadAgendaTablePdf(file) {
+  // Find or create "جدول المواعيد.pdf" in the agendaFolderId
+  const query = `'${escapeDriveQueryValue(agendaFolderId)}' in parents and name = 'جدول المواعيد.pdf' and trashed = false`;
+  const search = new URLSearchParams({ q: query, spaces: "drive", pageSize: "1", fields: "files(id)" });
+  const result = await driveJson(`${DRIVE_API}/files?${search}`);
+  const existingId = result.files?.length ? result.files[0].id : null;
+
+  const boundary = `hss_agenda_table_${crypto.randomUUID().replace(/-/g, "")}`;
+  const metadata = {
+    name: "جدول المواعيد.pdf",
+    mimeType: "application/pdf",
+    ...(existingId ? {} : { parents: [agendaFolderId] }),
+  };
+
+  const body = new Blob([
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
+    `--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`,
+    file,
+    `\r\n--${boundary}--`,
+  ], { type: `multipart/related; boundary=${boundary}` });
+
+  await driveRequest(
+    `${DRIVE_UPLOAD_API}/files${existingId ? `/${encodeURIComponent(existingId)}` : ""}?uploadType=multipart&fields=id`,
+    {
+      method: existingId ? "PATCH" : "POST",
+      headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+      body,
+    },
+  );
 }
 
 function formatDate(value) {
@@ -1039,7 +1078,201 @@ function drawAgendaEntryPages(entry) {
   return pages;
 }
 
-function canvasToJpeg(canvas) {
+/* ---------- جدول مواعيد منسّق (مستند مرجعي يُحدَّث تلقائياً داخل Drive) ---------- */
+function makePrintCanvas() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1240;
+  canvas.height = 1754;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("تعذر تجهيز صفحة الجدول.");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.direction = "rtl";
+  context.textAlign = "right";
+  context.textBaseline = "alphabetic";
+  return { canvas, context };
+}
+
+function drawPrintHeader(context, subtitle) {
+  // شريط علوي داكن
+  const gradient = context.createLinearGradient(56, 60, 1184, 300);
+  gradient.addColorStop(0, "#101d32");
+  gradient.addColorStop(0.6, "#183858");
+  gradient.addColorStop(1, "#126d70");
+  roundedRect(context, 56, 60, 1128, 250, 28, gradient, null);
+
+  roundedRect(context, 1000, 100, 140, 140, 26, "#0d2438", "#7df5df70");
+  context.fillStyle = "#8bf4dd";
+  context.font = "800 46px Tahoma, Arial, sans-serif";
+  context.textAlign = "center";
+  context.fillText("HSS", 1070, 192);
+
+  context.textAlign = "right";
+  context.fillStyle = "#84ecdc";
+  context.font = "700 26px Tahoma, Arial, sans-serif";
+  context.fillText("HIGH SECURITY SYSTEM", 960, 130);
+
+  context.fillStyle = "#ffffff";
+  context.font = "800 54px Tahoma, Arial, sans-serif";
+  context.fillText("جدول المواعيد وأسماء العاملين", 960, 205);
+
+  context.fillStyle = "#c9dbe8";
+  context.font = "28px Tahoma, Arial, sans-serif";
+  context.fillText(subtitle, 960, 262);
+}
+
+function drawPrintTable(context, canvas, entries, startIndex, showHeader, tableTop) {
+  const right = 1184;
+  const left = 56;
+  const width = right - left;
+  const columns = [
+    { label: "التاريخ", widthRatio: 0.17 },
+    { label: "الوقت", widthRatio: 0.11 },
+    { label: "عنوان العمل", widthRatio: 0.24 },
+    { label: "العاملون", widthRatio: 0.22 },
+    { label: "ملاحظات", widthRatio: 0.26 },
+  ];
+  let cursor = right;
+  const columnGeom = columns.map((col) => {
+    const w = width * col.widthRatio;
+    const geom = { ...col, x: cursor, w };
+    cursor -= w;
+    return geom;
+  });
+
+  let y = tableTop;
+  if (showHeader) {
+    roundedRect(context, left, y, width, 62, 12, "#183858", null);
+    context.fillStyle = "#e9f2f8";
+    context.font = "800 24px Tahoma, Arial, sans-serif";
+    context.textAlign = "center";
+    columnGeom.forEach((col) => {
+      context.fillText(col.label, col.x - col.w / 2, y + 40);
+    });
+    y += 62;
+  }
+
+  const rowPadding = 14;
+  const lineHeight = 30;
+  const minRowHeight = 66;
+  const bottomLimit = canvas.height - 90;
+  const drawn = [];
+
+  for (let index = startIndex; index < entries.length; index += 1) {
+    const entry = entries[index];
+    const cellTexts = [
+      agendaDateLabel(entry.date),
+      entry.time,
+      entry.title,
+      entry.workers,
+      entry.notes || "—",
+    ];
+    context.font = "24px Tahoma, Arial, sans-serif";
+    const cellLines = cellTexts.map((text, columnIndex) => (
+      wrapReportText(context, String(text), columnGeom[columnIndex].w - 24)
+    ));
+    const maxLines = cellLines.reduce((max, lines) => Math.max(max, lines.length), 1);
+    const rowHeight = Math.max(minRowHeight, maxLines * lineHeight + rowPadding * 2);
+
+    if (y + rowHeight > bottomLimit) break;
+
+    const zebra = (index - startIndex) % 2 === 0;
+    context.fillStyle = zebra ? "#f7fafc" : "#ffffff";
+    context.fillRect(left, y, width, rowHeight);
+
+    context.fillStyle = "#dbe5ec";
+    context.fillRect(left, y + rowHeight - 1, width, 1);
+
+    context.textAlign = "right";
+    columnGeom.forEach((col, columnIndex) => {
+      const isTime = columnIndex === 1;
+      context.fillStyle = isTime ? "#126d70" : "#1b2a38";
+      context.font = isTime
+        ? "800 26px Tahoma, Arial, sans-serif"
+        : "24px Tahoma, Arial, sans-serif";
+      cellLines[columnIndex].forEach((line, lineIndex) => {
+        context.fillText(
+          line,
+          col.x - 12,
+          y + rowPadding + lineHeight - 8 + lineIndex * lineHeight,
+          col.w - 24,
+        );
+      });
+    });
+
+    context.fillStyle = "#e3ebf1";
+    let vx = right;
+    for (let c = 0; c < columnGeom.length - 1; c += 1) {
+      vx -= columnGeom[c].w;
+      context.fillRect(vx - 1, y, 1, rowHeight);
+    }
+
+    y += rowHeight;
+    drawn.push(index);
+  }
+
+  return { nextIndex: startIndex + drawn.length, bottomY: y };
+}
+
+async function createAgendaTablePdf(entries) {
+  const pages = [];
+  const now = new Date();
+  const sorted = [...entries].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time),
+  );
+  const monthLabel = new Intl.DateTimeFormat("ar-TN", { month: "long", year: "numeric" }).format(now);
+
+  let index = 0;
+  let pageNumber = 0;
+
+  if (!sorted.length) {
+    const { canvas, context } = makePrintCanvas();
+    drawPrintHeader(context, `${monthLabel}  •  عدد المواعيد: 0`);
+    context.textAlign = "center";
+    context.fillStyle = "#7d8d9b";
+    context.font = "34px Tahoma, Arial, sans-serif";
+    context.fillText("لا توجد مواعيد مسجلة بعد.", 620, 760);
+    context.fillStyle = "#9aa8b4";
+    context.font = "20px Tahoma, Arial, sans-serif";
+    context.fillText(
+      `HIGH SECURITY SYSTEM  •  تم التحديث: ${formatDate(now)}`,
+      620,
+      1716,
+    );
+    pages.push(canvas);
+    return pdfFromCanvases(pages);
+  }
+
+  while (index < sorted.length) {
+    const { canvas, context } = makePrintCanvas();
+    drawPrintHeader(
+      context,
+      pageNumber === 0
+        ? `${monthLabel}  •  عدد المواعيد: ${sorted.length}`
+        : `تكملة الجدول  •  ${monthLabel}`,
+    );
+    const showHeader = pageNumber === 0;
+    const { nextIndex } = drawPrintTable(context, canvas, sorted, index, showHeader, showHeader ? 380 : 350);
+
+    context.textAlign = "center";
+    context.fillStyle = "#9aa8b4";
+    context.font = "20px Tahoma, Arial, sans-serif";
+    context.fillText(
+      `HIGH SECURITY SYSTEM  •  تم التحديث: ${formatDate(now)}  •  صفحة ${pageNumber + 1}`,
+      620,
+      1716,
+    );
+    pages.push(canvas);
+
+    if (nextIndex <= index) break; // أمان: لا تقدم => أوقف
+    index = nextIndex;
+    pageNumber += 1;
+  }
+
+  return pdfFromCanvases(pages);
+}
+
+
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob) {
@@ -1069,6 +1302,10 @@ function joinBytes(chunks) {
 async function createAgendaPdf(monthDate, entries) {
   const pageCanvases = [drawAgendaMonthPage(monthDate, entries)];
   for (const entry of entries) pageCanvases.push(...drawAgendaEntryPages(entry));
+  return pdfFromCanvases(pageCanvases);
+}
+
+async function pdfFromCanvases(pageCanvases) {
   const pageImages = [];
   for (const canvas of pageCanvases) {
     pageImages.push({
