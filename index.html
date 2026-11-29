@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HIGH SECURITY SYSTEM - حلول كاميرات المراقبة والألياف البصرية وإدارة فواتير المشاريع.">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg?v=5" type="image/svg+xml">
+  <title>HIGH SECURITY SYSTEM | أرشيف المشاريع</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, "Segoe UI", Tahoma, sans-serif;
+      color: #e4edf4;
+      background-color: #626262;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #626262; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell {
+      width: min(460px, 100% - 24px);
+      min-height: calc(100vh - 40px);
+      margin: 20px auto;
+      padding: 20px 16px 26px;
+      border: 6px solid #090909;
+      border-radius: 40px;
+      background: #000;
+      box-shadow: 0 24px 70px #0008;
+    }
+    header {
+      display: block;
+      padding: 8px 4px 18px;
+      border: 0;
+      border-radius: 0;
+      color: white;
+      background: transparent;
+      box-shadow: none;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #d5fa66;
+      border-radius: 15px;
+      color: #d5fa66;
+      background: #111;
+      font-size: .9rem;
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+    .brand { margin: 0; font-size: 1.45rem; line-height: 1.1; }
+    .brand-company { margin: 4px 0 0; color: #a4a4a4; font-size: .7rem; font-weight: 700; letter-spacing: .08em; }
+    .eyebrow { margin: 0 0 12px; color: #d5fa66; font-size: .74rem; font-weight: 800; letter-spacing: .1em; }
+    .subtitle { margin: 9px 0 0; color: #999; font-size: .86rem; line-height: 1.6; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; margin-top: 4px; }
+    .card { padding: 16px 14px; border: 1px solid #1d1d1d; border-radius: 22px; background: #080808; box-shadow: none; }
+    h2 { margin: 0 0 8px; font-size: 1.2rem; }
+    h3 { line-height: 1.35; }
+    .section-label { margin: 0 0 7px; color: #d5fa66; font-size: .74rem; font-weight: 850; letter-spacing: .08em; }
+    .muted { color: #aaa; line-height: 1.7; }
+    .login-row, .form-row, .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    label { display: grid; gap: 7px; color: #c8c8c8; font-weight: 700; }
+    input[type="date"], input[type="text"], input[type="time"], select, textarea {
+      min-height: 45px;
+      padding: 10px 12px;
+      border: 1px solid #303030;
+      border-radius: 13px;
+      background: #151515;
+      color: #f0f0f0;
+    }
+    textarea { min-height: 105px; resize: vertical; }
+    input::placeholder { color: #777; }
+    button {
+      min-height: 46px;
+      padding: 11px 18px;
+      border: 0;
+      border-radius: 13px;
+      color: #111;
+      background: #d5fa66;
+      font-weight: 800;
+      transition: transform .15s ease, background .15s ease;
+    }
+    button:hover { background: #c7ee58; transform: translateY(-1px); }
+    button.secondary { color: #e5e5e5; background: #171717; border: 1px solid #333; }
+    button.secondary:hover { background: #252525; }
+    button.accent { color: #111; background: #d5fa66; }
+    button.accent:hover { background: #c7ee58; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .form-row label { flex: 1 1 185px; }
+    .note { margin: 12px 0 0; font-size: .9rem; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+    .filters { align-items: end; }
+    .filters label { min-width: 130px; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .metric-card {
+      display: flex;
+      width: 100%;
+      min-height: 118px;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 15px;
+      border: 0;
+      border-radius: 23px 24px 19px 13px / 18px 23px 13px 25px;
+      color: #10110b;
+      text-align: right;
+      cursor: pointer;
+    }
+    .metric-card:hover { transform: translateY(-2px); filter: brightness(.96); }
+    .metric-lime:hover { background: #d6fa65; }
+    .metric-green:hover { background: #94ed52; }
+    .metric-coral:hover { background: #ff8876; }
+    .metric-teal:hover { background: #36c4b8; }
+    .metric-card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .metric-heading { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; }
+    .metric-card span { font-size: .78rem; font-weight: 750; }
+    .metric-card strong { margin: 5px 0 1px; font-size: 1.65rem; line-height: 1; }
+    .metric-card small { font-size: .7rem; opacity: .72; }
+    .metric-icon { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: #111; }
+    .metric-icon svg { width: 16px; height: 16px; }
+    .metric-lime { background: #d6fa65; }
+    .metric-green { background: #94ed52; }
+    .metric-coral { background: #ff8876; }
+    .metric-teal { background: #36c4b8; }
+    .scan-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .scan-toolbar button { flex: 1 1 160px; }
+    .camera-action { width: 100%; min-height: 60px; padding-inline: 10px; font-size: clamp(.9rem, 3.8vw, 1.04rem); box-shadow: none; }
+    .camera-action svg { width: 23px; height: 23px; margin-inline-end: 8px; vertical-align: middle; }
+    .camera-status { min-height: 1.5em; margin: 10px 0 0; color: #aaa; }
+    .capture-meta { margin: 10px 0 0; color: #d5fa66; font-weight: 700; }
+    .agenda-toolbar { margin-bottom: 16px; }
+    .agenda-month-actions { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+    .agenda-month-actions button { min-height: 38px; padding: 7px 10px; font-size: .82rem; }
+    .agenda-month-title { min-width: 105px; margin: 0; color: #f0f0f0; font-size: .92rem; text-align: center; }
+    .agenda-calendar { overflow: hidden; border: 1px solid #282828; border-radius: 15px; }
+    .calendar-weekdays, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .calendar-weekday { padding: 9px 2px; color: #999; background: #0c0c0c; font-size: .68rem; font-weight: 800; text-align: center; }
+    .calendar-day {
+      display: flex;
+      min-width: 0;
+      min-height: 68px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 7px 5px;
+      border: 0;
+      border-top: 1px solid #202020;
+      border-inline-end: 1px solid #202020;
+      border-radius: 0;
+      color: #e4e4e4;
+      background: #050505;
+      text-align: right;
+    }
+    .calendar-day:hover { background: #171717; transform: none; }
+    .calendar-day.outside { color: #555; background: #050505; }
+    .calendar-day.today { box-shadow: inset 0 0 0 1px #36c4b8; }
+    .calendar-day.selected { color: #111; background: #d6fa65; box-shadow: none; }
+    .calendar-day-number { font-weight: 850; }
+    .calendar-day-count { padding: 2px 5px; border-radius: 99px; color: #111; background: #ff8876; font-size: .62rem; font-weight: 850; }
+    .calendar-day-preview { overflow: hidden; width: 100%; color: #aaa; font-size: .66rem; text-overflow: ellipsis; white-space: nowrap; }
+    .agenda-day-panel { margin-top: 15px; padding: 13px; border: 1px solid #262626; border-radius: 16px; background: #050505; }
+    .agenda-events { display: grid; gap: 10px; margin-top: 12px; }
+    .agenda-event { padding: 15px; border: 0; border-radius: 21px 23px 14px 19px / 17px 22px 14px 24px; color: #111; background: #d6fa65; }
+    .agenda-event:nth-child(3n + 2) { background: #ff8876; }
+    .agenda-event:nth-child(3n) { background: #36c4b8; }
+    .agenda-event-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .agenda-event-heading h3 { margin: 0; font-size: 1rem; }
+    .agenda-event-meta, .agenda-event-note { margin: 8px 0 0; color: #242424; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .agenda-event-actions { display: flex; gap: 7px; }
+    .agenda-event-actions button { min-height: 34px; padding: 6px 10px; font-size: .84rem; }
+    .agenda-form { margin-top: 18px; padding-top: 18px; border-top: 1px solid #262626; }
+    .agenda-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .agenda-form-grid label { min-width: 0; }
+    .agenda-form-grid .wide { grid-column: 1 / -1; }
+    .agenda-form-grid input, .agenda-form-grid textarea { width: 100%; }
+    .agenda-form-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    .agenda-note { margin: 10px 0 0; color: #999; font-size: .82rem; line-height: 1.7; }
+    .status { display: inline-flex; padding: 4px 9px; border: 1px solid #333; border-radius: 99px; color: #d6fa65; background: #151515; font-size: .82rem; white-space: nowrap; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #292929; text-align: right; vertical-align: middle; }
+    th { color: #aaa; font-size: .9rem; }
+    td select { min-height: 38px; padding: 6px 8px; }
+    .row-actions { display: flex; gap: 7px; }
+    .row-actions button { min-height: 36px; padding: 7px 10px; }
+    .drive-link { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 7px 11px; border-radius: 11px; color: #111; background: #d6fa65; font-size: .82rem; font-weight: 850; text-decoration: none; white-space: nowrap; }
+    .drive-link:hover { background: #c7ee58; }
+    .drive-link:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .empty { padding: 24px 10px; color: #888; text-align: center; }
+    .message { min-height: 1.5em; margin: 11px 0 0; color: #ff8876; }
+    .message:empty { display: none; }
+    .message.success { color: #36c4b8; }
+    .bottom-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 15px; padding: 9px; border: 1px solid #222; border-radius: 17px; background: #090909; }
+    .bottom-nav a { display: grid; justify-items: center; gap: 4px; color: #aaa; font-size: .73rem; text-decoration: none; }
+    .bottom-nav a:hover { color: #d6fa65; }
+    .bottom-nav svg { width: 20px; height: 20px; }
+    #invoiceScan, #agendaSection, #invoiceArchive { scroll-margin-top: 16px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) {
+      .shell { width: 100%; min-height: 100vh; margin: 0; padding: 16px 15px 24px; border: 0; border-radius: 0; box-shadow: none; }
+      .form-row label { min-width: 0; flex-basis: 100%; }
+      .login-row button { width: 100%; }
+      .toolbar { align-items: flex-start; }
+      .filters { width: 100%; }
+      .filters label { flex: 1 1 100%; }
+      .filters input, .filters select { width: 100%; }
+      .filters button { flex: 1 1 120px; }
+      .scan-toolbar button { flex-basis: 100%; }
+      .dashboard-grid { gap: 9px; }
+      .metric-card { min-height: 106px; padding: 12px; }
+      .calendar-day { min-height: 62px; padding: 6px 4px; gap: 4px; }
+      .calendar-day-preview { display: none; }
+      .calendar-day-count { padding: 1px 5px; font-size: .66rem; }
+      .agenda-month-actions { width: 100%; }
+      .agenda-month-title { flex: 1; }
+      .agenda-form-grid { grid-template-columns: minmax(0, 1fr); }
+      .agenda-form-grid .wide { grid-column: auto; }
+      .agenda-day-panel { padding: 12px; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; border-spacing: 0 10px; border-collapse: separate; }
+      thead { display: none; }
+      tbody { display: grid; gap: 10px; }
+      tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 11px; border: 1px solid #252525; border-radius: 16px; background: #101010; }
+      td { min-width: 0; padding: 4px; border: 0; overflow-wrap: anywhere; font-size: .82rem; }
+      td:nth-child(2) { grid-column: 1 / -1; }
+      td:nth-child(1)::before, td:nth-child(2)::before, td:nth-child(3)::before, td:nth-child(4)::before, td:nth-child(5)::before, td:nth-child(6)::before { display: block; margin-bottom: 4px; color: #777; font-size: .68rem; }
+      td:nth-child(1)::before { content: "وقت التصوير"; }
+      td:nth-child(2)::before { content: "اسم الملف"; }
+      td:nth-child(3)::before { content: "اسم العامل"; }
+      td:nth-child(4)::before { content: "آخر تحديث"; }
+      td:nth-child(5)::before { content: "الحالة"; }
+      td:nth-child(6)::before { content: "الملف"; }
+      td select { width: 100%; }
+    }
+    @media (min-width: 641px) {
+      .shell { margin: 24px auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <p class="eyebrow">HSS • أرشيف المشاريع</p>
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">HSS</span>
+          <div>
+            <h1 class="brand">مرحبًا</h1>
+            <p class="brand-company" dir="ltr">HIGH SECURITY SYSTEM</p>
+          </div>
+        </div>
+        <p class="subtitle">كاميرات مراقبة • ألياف بصرية • أرشفة موثوقة</p>
+      </div>
+    </header>
+
+    <main>
+      <section id="loginCard" class="card">
+        <p class="section-label">بوابة الموظفين</p>
+        <h2>الدخول إلى أرشيف المشاريع</h2>
+        <p class="muted">اتصل بحساب Google المشترك للوصول إلى فواتير الشركة. لا تشارك كلمة مرور الحساب مع التطبيق.</p>
+        <form id="loginForm" class="login-row">
+          <button id="loginButton" type="submit">الاتصال بحساب Google</button>
+        </form>
+        <p id="loginMessage" class="message" role="status"></p>
+      </section>
+
+      <section id="workspace" hidden>
+        <section id="invoiceScan" class="card scanner-card">
+          <p class="section-label">01 / المسح الذكي</p>
+          <h2>تصوير فاتورة جديدة</h2>
+          <p id="cameraInstructions" class="muted">اضغط زر التصوير لمسح الفاتورة وحفظ صورتها في Google Drive.</p>
+          <div class="form-row">
+            <label for="invoiceStaffName">اسم العامل (يُكتب يدويًا)
+              <input id="invoiceStaffName" type="text" maxlength="80" autocomplete="name" required placeholder="اكتب اسم العامل">
+            </label>
+          </div>
+          <canvas id="sourceCanvas" hidden></canvas>
+          <canvas id="scanCanvas" hidden></canvas>
+          <div class="scan-toolbar">
+            <input id="cameraCaptureInput" type="file" accept="image/*" capture="environment" hidden>
+            <button id="startCameraButton" class="accent camera-action" type="button" aria-describedby="cameraInstructions">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 8.5a2 2 0 0 1 2-2h3l1.5-2h3L15 6.5h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              تصوير الفاتورة بكاميرا الهاتف
+            </button>
+            <button id="retakeButton" class="secondary" type="button" hidden>إعادة التصوير</button>
+            <button id="retryUploadButton" type="button" hidden>إعادة محاولة حفظ الصورة</button>
+          </div>
+          <p id="captureMeta" class="capture-meta" hidden></p>
+          <p id="scanMessage" class="camera-status" role="status"></p>
+        </section>
+
+        <section class="dashboard-grid" aria-label="ملخص الأرشيف والجدول">
+          <button id="invoiceMetric" class="metric-card metric-lime" type="button">
+            <span class="metric-heading"><span>فواتير محفوظة</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 4h7l4 4v12H7zM14 4v5h5M10 13h5M10 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+            <strong id="invoiceCount">0</strong>
+            <small>افتح الأرشيف</small>
+          </button>
+          <button id="agendaMetric" class="metric-card metric-green" type="button">
+            <span class="metric-heading"><span>مواعيد هذا الشهر</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4m8-4v4M4 10h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span>
+            <strong id="agendaMonthCount">0</strong>
+            <small>افتح Agenda</small>
+          </button>
+          <button id="workdaysMetric" class="metric-card metric-coral" type="button">
+            <span class="metric-heading"><span>أيام العمل</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span>
+            <strong id="agendaDaysCount">0</strong>
+            <small>اعرض أقرب موعد</small>
+          </button>
+          <button id="workersMetric" class="metric-card metric-teal" type="button">
+            <span class="metric-heading"><span>العاملون</span><span class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></span>
+            <strong id="agendaWorkersCount">0</strong>
+            <small>أدخل أسماء العاملين</small>
+          </button>
+        </section>
+
+        <section id="agendaSection" class="card">
+          <p class="section-label">02 / Agenda</p>
+          <div class="toolbar agenda-toolbar">
+            <div>
+              <h2>جدول المواعيد والملاحظات</h2>
+              <p class="muted" style="margin:0">اختر شهرًا ويومًا لعرض المواعيد، وأدخل أسماء العاملين يدويًا.</p>
+            </div>
+            <div class="agenda-month-actions">
+              <button id="previousAgendaMonth" class="secondary" type="button" aria-label="الشهر السابق">السابق</button>
+              <h3 id="agendaMonthLabel" class="agenda-month-title"></h3>
+              <button id="nextAgendaMonth" class="secondary" type="button" aria-label="الشهر التالي">التالي</button>
+              <button id="saveAgendaPdf" class="accent" type="button">حفظ الشهر PDF</button>
+            </div>
+          </div>
+          <div class="agenda-calendar" aria-label="تقويم المواعيد">
+            <div id="agendaWeekdays" class="calendar-weekdays"></div>
+            <div id="agendaCalendarDays" class="calendar-days"></div>
+          </div>
+          <section class="agenda-day-panel" aria-labelledby="selectedAgendaDateLabel">
+            <div class="toolbar">
+              <div>
+                <h3 id="selectedAgendaDateLabel"></h3>
+                <p id="selectedAgendaSummary" class="muted" style="margin:3px 0 0"></p>
+              </div>
+            </div>
+            <div id="agendaEvents" class="agenda-events"></div>
+            <p id="agendaEmptyState" class="empty" hidden>لا توجد مواعيد في هذا اليوم.</p>
+          </section>
+          <form id="agendaForm" class="agenda-form">
+            <h3 id="agendaFormTitle">إضافة موعد يدوي</h3>
+            <div class="agenda-form-grid">
+              <label for="agendaWorkTitle">عنوان العمل
+                <input id="agendaWorkTitle" type="text" maxlength="120" required placeholder="مثل: تركيب كاميرات">
+              </label>
+              <label for="agendaDate">التاريخ
+                <input id="agendaDate" type="date" required>
+              </label>
+              <label for="agendaTime">الوقت
+                <input id="agendaTime" type="time" required>
+              </label>
+              <label for="agendaWorkers">أسماء العاملين (تُكتب يدويًا)
+                <input id="agendaWorkers" type="text" maxlength="160" required placeholder="اكتب اسمًا أو أكثر">
+              </label>
+              <label for="agendaNotes" class="wide">ملاحظات العمل أو الموقع
+                <textarea id="agendaNotes" maxlength="2000" placeholder="أضف ملاحظات الموعد هنا"></textarea>
+              </label>
+            </div>
+            <div class="agenda-form-actions">
+              <button id="saveAgendaEntry" type="submit">حفظ الموعد في Google Drive</button>
+              <button id="cancelAgendaEdit" class="secondary" type="button" hidden>إلغاء التعديل</button>
+            </div>
+            <p id="agendaFormMessage" class="message" role="status"></p>
+            <p id="agendaMessage" class="agenda-note">أكمل الحقول المطلوبة ثم اضغط «حفظ الموعد في Google Drive». يمكنك تصدير الشهر وملاحظاته كملف PDF بتصميم HSS.</p>
+          </form>
+        </section>
+
+        <section id="invoiceArchive" class="card">
+          <p class="section-label">03 / سجل الأرشيف</p>
+          <div class="toolbar">
+            <div>
+              <h2>الفواتير المسجلة</h2>
+              <p id="invoiceArchiveCount" class="muted" style="margin:0"></p>
+            </div>
+            <div class="filters">
+              <label for="statusFilter">الحالة
+                <select id="statusFilter">
+                  <option value="">كل الحالات</option>
+                  <option value="new">مضافة</option>
+                  <option value="viewed">تم الاطلاع عليها</option>
+                  <option value="follow_up">تحتاج متابعة</option>
+                  <option value="complete">مكتملة</option>
+                </select>
+              </label>
+              <label for="dateFilter">تاريخ التصوير
+                <input id="dateFilter" type="date">
+              </label>
+              <button id="refreshButton" class="secondary" type="button">تحديث</button>
+              <button id="logoutButton" class="secondary" type="button">خروج</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>وقت التصوير</th><th>اسم الملف</th><th>اسم العامل</th><th>آخر تحديث</th><th>الحالة</th><th>الملف</th></tr>
+              </thead>
+              <tbody id="invoiceRows"></tbody>
+            </table>
+            <div id="emptyState" class="empty" hidden>لا توجد فواتير مطابقة.</div>
+          </div>
+          <p id="listMessage" class="message" role="status"></p>
+        </section>
+        <nav class="bottom-nav" aria-label="التنقل بين الأقسام">
+          <a href="#invoiceScan">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5a2 2 0 0 1 2-2h3l1.5-2h3L15 6.5h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+            تصوير
+          </a>
+          <a href="#agendaSection">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4m8-4v4M4 10h16" stroke="currentColor" stroke-width="1.8"/></svg>
+            Agenda
+          </a>
+          <a href="#invoiceArchive">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            الأرشيف
+          </a>
+        </nav>
+      </section>
+    </main>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
