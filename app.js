@@ -942,54 +942,95 @@ function drawAgendaEntryPages(entry) {
   const { canvas, context } = makeReportCanvas();
   drawReportHeader(context, entry.title, agendaDateLabel(entry.date));
 
-  const infoCards = [
-    { label: "الوقت", value: entry.time, color: "#c7f36b" },
-    { label: "العاملون", value: entry.workers, color: "#70ded1" },
+  // (1-4) بطاقات التفاصيل: عنوان العمل، التاريخ، الوقت، أسماء العاملين
+  const details = [
+    { label: "1. عنوان العمل", value: entry.title, color: "#c7f36b" },
+    { label: "2. التاريخ", value: agendaDateLabel(entry.date), color: "#70ded1" },
+    { label: "3. الوقت", value: entry.time, color: "#ff9a82" },
+    { label: "4. أسماء العاملين", value: entry.workers, color: "#70ded1" },
   ];
-  infoCards.forEach((info, index) => {
-    const x = 56 + index * 568;
-    roundedRect(context, x, 414, 540, 220, 24, "#101f31", "#ffffff18");
+
+  const cardY = 414;
+  const cardGap = 18;
+  const cardHeight = 96;
+  details.forEach((item, index) => {
+    const y = cardY + index * (cardHeight + cardGap);
+    roundedRect(context, 56, y, 1128, cardHeight, 18, "#101f31", "#ffffff20");
+
+    // شريط لوني صغير على يمين البطاقة
+    context.fillStyle = item.color;
+    roundedRect(context, 1130, y + 18, 10, cardHeight - 36, 5, item.color, null);
+
+    // التسمية
     context.textAlign = "right";
-    context.fillStyle = info.color;
-    context.font = "700 25px Tahoma, Arial, sans-serif";
-    context.fillText(info.label, x + 500, 462);
+    context.fillStyle = "#8fa6b8";
+    context.font = "700 24px Tahoma, Arial, sans-serif";
+    context.fillText(item.label, 1108, y + 36);
+
+    // القيمة (مع قصّ النصوص الطويلة)
     context.fillStyle = "#eff5f7";
-    if (index === 0) {
-      context.font = "800 34px Tahoma, Arial, sans-serif";
-      context.fillText(info.value, x + 500, 516);
-    } else {
-      context.font = "27px Tahoma, Arial, sans-serif";
-      const workerLines = wrapReportText(context, info.value, 480);
-      workerLines.slice(0, 5).forEach((line, lineIndex) => {
-        context.fillText(line, x + 500, 500 + lineIndex * 25, 490);
-      });
-      if (workerLines.length > 5) context.fillText("…", x + 500, 625, 490);
-    }
+    context.font = "800 32px Tahoma, Arial, sans-serif";
+    const valueLines = wrapReportText(context, String(item.value || "—"), 960);
+    valueLines.slice(0, 2).forEach((line, lineIndex) => {
+      context.fillText(line, 1108, y + 56 + lineIndex * 34);
+    });
   });
 
+  // (5) بطاقة الملاحظات الكبيرة
   const noteText = entry.notes || "لا توجد ملاحظات لهذا الموعد.";
   context.font = "30px Tahoma, Arial, sans-serif";
   const lines = wrapReportText(context, noteText, 1010);
   const pages = [];
-  const linesPerPage = 23;
+  const linesPerPage = 16;
+
+  if (!lines.length) {
+    roundedRect(context, 56, 940, 1128, 690, 28, "#0c1b2a", "#304a5e");
+    context.textAlign = "right";
+    context.fillStyle = "#ff9a82";
+    context.font = "800 32px Tahoma, Arial, sans-serif";
+    context.fillText("5. ملاحظات العمل أو الموقع", 1136, 998);
+    context.fillStyle = "#68798a";
+    context.font = "30px Tahoma, Arial, sans-serif";
+    context.fillText("لا توجد ملاحظات لهذا الموعد.", 1136, 1060);
+    context.fillStyle = "#84ecdc";
+    context.font = "22px Tahoma, Arial, sans-serif";
+    context.fillText("HIGH SECURITY SYSTEM  •  HSS", 1136, 1702);
+    pages.push(canvas);
+    return pages;
+  }
+
   for (let offset = 0; offset < lines.length; offset += linesPerPage) {
     const pageLines = lines.slice(offset, offset + linesPerPage);
     const isContinuation = offset > 0;
     const pageCanvas = isContinuation ? makeReportCanvas() : { canvas, context };
     const pageContext = pageCanvas.context;
     if (isContinuation) {
-      drawReportHeader(pageContext, "ملاحظات الموعد", `${entry.title} • ${agendaDateLabel(entry.date)}`);
+      drawReportHeader(pageContext, "ملاحظات الموعد", entry.title);
     }
-    roundedRect(pageContext, 56, 670, 1128, 996, 28, "#0c1b2a", "#304a5e");
+
+    const noteY = isContinuation ? 414 : 940;
+    const noteHeight = isContinuation ? 1140 : 690;
+    roundedRect(pageContext, 56, noteY, 1128, noteHeight, 28, "#0c1b2a", "#304a5e");
+
     pageContext.textAlign = "right";
     pageContext.fillStyle = "#ff9a82";
-    pageContext.font = "800 30px Tahoma, Arial, sans-serif";
-    pageContext.fillText(isContinuation ? "تكملة الملاحظات" : "ملاحظات العمل أو الموقع", 1136, 730);
+    pageContext.font = "800 32px Tahoma, Arial, sans-serif";
+    pageContext.fillText(
+      isContinuation ? "5. ملاحظات العمل أو الموقع — تكملة" : "5. ملاحظات العمل أو الموقع",
+      1136,
+      noteY + 56,
+    );
+
+    // خط فاصل رقيق تحت العنوان
+    pageContext.fillStyle = "#2b4257";
+    pageContext.fillRect(96, noteY + 78, 1048, 2);
+
     pageContext.fillStyle = "#e4edf4";
     pageContext.font = "30px Tahoma, Arial, sans-serif";
     pageLines.forEach((line, lineIndex) => {
-      pageContext.fillText(line, 1136, 798 + lineIndex * 38, 1040);
+      pageContext.fillText(line, 1136, noteY + 130 + lineIndex * 38, 1040);
     });
+
     pageContext.fillStyle = "#84ecdc";
     pageContext.font = "22px Tahoma, Arial, sans-serif";
     pageContext.fillText("HIGH SECURITY SYSTEM  •  HSS", 1136, 1702);
